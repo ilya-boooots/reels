@@ -1,0 +1,24 @@
+{
+  "decoded_frames": 144,
+  "fps": 60,
+  "size": [
+    722,
+    382
+  ],
+  "codec": "ProRes 4444",
+  "alpha": "decoded RGBA: transparent margins on all 144 frames; opaque interior during motion/hold",
+  "first_and_last_frames": "fully transparent",
+  "max_opaque_rgb_error_8bit": 2,
+  "backgrounds_checked": [
+    "#D4D3CD",
+    "#202020"
+  ],
+  "lock_frames": [
+    24,
+    36,
+    48,
+    60
+  ],
+  "capcut_import": "not_verified: promotional dialog prevented import",
+  "data_status": "demo"
+}

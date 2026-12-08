@@ -1,0 +1,9 @@
+{
+  "family": "DejaVu Sans Mono",
+  "style": "Book / regular",
+  "version": "Version 2.37",
+  "sha256": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582",
+  "source": "https://downloads.sourceforge.net/project/dejavu/dejavu/2.37/dejavu-fonts-ttf-2.37.tar.bz2",
+  "source_sha256": "fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7",
+  "license": "LICENSE_DEJAVU"
+}
