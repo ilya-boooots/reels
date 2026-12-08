@@ -1,0 +1,12 @@
+{
+  "asset": "plus2_ep001_balance_v02_60fps_alpha.mov",
+  "import": "verified",
+  "playback": "verified in media preview; rolling glyphs visible",
+  "capcut_project": "1208",
+  "preview_duration_timecode": "00:00:02:12 at project 30 FPS = 2.4 seconds",
+  "source_fps": 60,
+  "project_fps_observed": 30,
+  "alpha_over_video_in_capcut": "not_verified",
+  "full_frame_variant_import": "not_verified",
+  "note": "Imported source stays at 60 FPS; set the editing project to 60 FPS when retaining all source frames."
+}

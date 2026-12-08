@@ -13,10 +13,11 @@ from PIL import Image
 import resvg_py
 import approved as a
 from motion import Field, vector_cells
+from components import balance_layout, balance_frame, balance_static
 
 ROOT = Path(__file__).resolve().parent
 FONT = ROOT / 'assets/DejaVuSansMono.ttf'
-STEM = 'plus2_ep001_balance_v01'
+STEM = 'plus2_ep001_balance_v02'
 
 
 @lru_cache(maxsize=1)
@@ -48,7 +49,10 @@ def load(path):
     fps = m['fps']
     if c['slot_frames'] != fps // 5 or c['reel_start_frame'] != c['in_frames']:
         raise ValueError('Manifest timing contradicts exact 0.2 second slots')
-    cells = vector_cells('500', 32, 85, 165) + vector_cells('₽', 454, 87, 82)
+    if m['style_version'] != '1.1' or c.get('small_text') is not False or c.get('content_alignment') != 'center':
+        raise ValueError('Current layout requires style 1.1, no small text, and centered content')
+    number, currency = balance_layout()
+    cells = vector_cells('500', *number) + vector_cells('₽', *currency)
     field = Field(cells, start_frame=c['reel_start_frame'], fps=fps,
                   seed=m['seed'], field_id=c['instance'])
     if c['duration_frames'] != field.settle_frame + c['hold_frames'] + c['out_frames']:
@@ -64,14 +68,13 @@ def load(path):
 
 
 def static_svg():
-    w, h, content = a.card1()
+    w, h, content = balance_static()
     return a.svg(w, h, content)
 
 
 def frame_svg(frame, c, field):
-    # Exact original scaffolding. Only the two approved dt() groups are replaced by reels.
-    _, _, content = a.card1()
-    content = content.replace(a.dt(32,85,'500',165), '').replace(a.dt(454,87,'₽',82), '')
+    # Current owner-requested frame: no service text or obsolete dividers.
+    content = balance_frame()
     opacity = min(1, frame / c['in_frames']) if c['in_frames'] else 1
     exit_start = field.settle_frame + c['hold_frames']
     if c['out_frames'] and frame >= exit_start:
@@ -95,13 +98,13 @@ def render(manifest, output):
     output.mkdir(parents=True, exist_ok=True)
     frames = output / 'frames'
     frames.mkdir(exist_ok=True)
-    baseline = ROOT / 'proofs/balance_v01_static.svg'
+    baseline = ROOT / 'proofs/balance_v02_static.svg'
     original = static_svg()
     if baseline.exists() and baseline.read_text() != original:
         raise ValueError('Approved static baseline changed; refusing to overwrite')
     if not baseline.exists():
         baseline.write_text(original)
-        raster(original).save(ROOT / 'proofs/balance_v01_static.png')
+        raster(original).save(ROOT / 'proofs/balance_v02_static.png')
     for frame in range(c['duration_frames']):
         raster(frame_svg(frame, c, field)).save(frames / f'frame_{frame:06d}.png')
     final = raster(frame_svg(field.settle_frame, c, field))
@@ -111,6 +114,13 @@ def render(manifest, output):
     run_ffmpeg(['-framerate', str(m['fps']), '-start_number', '0', '-i', str(frames/'frame_%06d.png'),
                 '-frames:v', str(c['duration_frames']), '-c:v', 'prores_ks', '-profile:v', '4',
                 '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16', '-an', str(mov)])
+    # Full-frame alpha overlay: centered and ready for a vertical 1080x1920 timeline.
+    full = output / f'{STEM}_{m["fps"]}fps_1080x1920_alpha.mov'
+    px, py = c['preview_placement']
+    run_ffmpeg(['-framerate', str(m['fps']), '-start_number', '0', '-i', str(frames/'frame_%06d.png'),
+                '-frames:v', str(c['duration_frames']), '-vf', f'pad=1080:1920:{px}:{py}:color=black@0',
+                '-c:v', 'prores_ks', '-profile:v', '4', '-pix_fmt', 'yuva444p10le',
+                '-alpha_bits', '16', '-an', str(full)])
     # Preview both light and dark backgrounds at final phone resolution; these backgrounds
     # are proofing surfaces only, never baked into the transparent master.
     previews = {}
@@ -145,7 +155,7 @@ def render(manifest, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--manifest', type=Path, default=ROOT/'manifests/ep001_balance_v01.json')
-    parser.add_argument('--output', type=Path, default=ROOT/'exports')
+    parser.add_argument('--manifest', type=Path, default=ROOT/'manifests/ep001_balance_v02.json')
+    parser.add_argument('--output', type=Path, default=ROOT/'exports/v02')
     args = parser.parse_args()
     render(args.manifest, args.output)

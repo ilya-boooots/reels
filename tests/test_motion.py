@@ -8,6 +8,7 @@ from fontTools.ttLib import TTFont
 from PIL import Image, ImageChops
 import approved
 from motion import Field, vector_cells, text_cells
+from components import balance_static, balance_layout
 from render import ROOT, FONT, load, raster, static_svg, frame_svg
 
 
@@ -23,6 +24,21 @@ class MotionTests(unittest.TestCase):
         for n in actual.body:
             if isinstance(n, ast.FunctionDef):
                 self.assertEqual(ast.dump(n), funcs[n.name], n.name)
+
+    def test_no_small_text_and_centered_layout(self):
+        import xml.etree.ElementTree as ET
+        root=ET.fromstring(static_svg())
+        self.assertEqual(len(root.findall('.//{http://www.w3.org/2000/svg}text')),0)
+        number,currency=balance_layout()
+        right=currency[0]+approved.digits(0,0,'₽',currency[2])[1]
+        self.assertAlmostEqual((number[0]+right)/2,345)
+        self.assertAlmostEqual(number[1]+number[2]/2,175)
+        m,c,f=load(ROOT/'manifests/ep001_balance_v02.json')
+        self.assertEqual([c['preview_placement'][i]+c['export_size'][i]/2 for i in (0,1)],[540,960])
+        self.assertTrue(all('<text' not in frame_svg(frame,c,f) for frame in range(144)))
+        # The live component is also reproduced verbatim in the specification.
+        spec=(ROOT/'AGENTS.md').read_text().split('## Приложение B.')[1].split('```python\n')[1].split('```')[0]
+        self.assertEqual(spec,(ROOT/'components.py').read_text())
 
     def test_slot_boundaries_both_frame_rates(self):
         for fps in (30, 60):
@@ -73,11 +89,11 @@ class MotionTests(unittest.TestCase):
         self.assertEqual(font['head'].unitsPerEm, 2048)
 
     def test_final_frame_matches_static_original_pixel_for_pixel(self):
-        m,c,f = load(ROOT/'manifests/ep001_balance_v01.json')
+        m,c,f = load(ROOT/'manifests/ep001_balance_v02.json')
         frame = raster(frame_svg(f.settle_frame,c,f))
         p = c['transparent_padding']
         cropped = frame.crop((p,p,p+690,p+350))
-        reference = approved.svg(722,382,'<g transform="translate(16 16)">'+approved.card1()[2]+'</g>')
+        reference = approved.svg(722,382,'<g transform="translate(16 16)">'+balance_static()[2]+'</g>')
         self.assertEqual(frame.tobytes(),raster(reference).tobytes())
         self.assertEqual(frame.getpixel((0,0))[3],0)
         self.assertEqual(frame.getpixel((100,100))[3],255)
@@ -85,7 +101,7 @@ class MotionTests(unittest.TestCase):
         self.assertEqual(raster(frame_svg(143,c,f)).getchannel('A').getextrema(),(0,0))
 
     def test_rendered_lock_cells_are_stable_and_changed_before_lock(self):
-        m,c,f = load(ROOT/'manifests/ep001_balance_v01.json')
+        m,c,f = load(ROOT/'manifests/ep001_balance_v02.json')
         p=c['transparent_padding']
         for i,cell in enumerate(f.cells):
             lock=f.lock_frames[i]
