@@ -7,10 +7,11 @@ import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import imageio_ffmpeg
+import numpy as np
 from PIL import Image
 from episode import plates, JointForecast
 from produce_episode import OUT, PROOFS
-from render import ROOT
+from render import ROOT, raster
 
 
 def check(p, item, key):
@@ -20,17 +21,39 @@ def check(p, item, key):
     log=probe.stderr.decode()
     assert 'prores (4444)' in log and 'yuva444p' in log and '60 fps' in log
     assert int(re.findall(r'frame=\s*(\d+)',log)[-1])==p.duration
-    result=subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-ss',
-            str((p.proof_frame+1)/60),'-i',str(path),'-frames:v','1','-f','image2pipe','-c:v','png','-pix_fmt','rgba','-'])
-    image=Image.open(io.BytesIO(result))
-    if key=='vertical_alpha':
-        assert image.size==(1080,1920)
-        bounds=tuple(item['vertical_plate_bbox'])
+    samples={0,p.proof_frame,p.duration-1}
+    if hasattr(p,'morph_start'):
+        samples.update([p.grow_end,(p.morph_start+p.morph_end)//2])
     else:
-        assert list(image.size)==item['size']
-        bounds=(16,16,916,16+p.height)
-    assert image.getchannel('A').getbbox()==bounds
-    return {'frames':p.duration,'bbox':bounds,'dimensions':image.size}
+        samples.add(p.scenes[0].field.start_frame+5)
+    for frame in sorted(samples):
+        data=subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-ss',
+            f'{frame/60:.8f}','-i',str(path),'-frames:v','1','-f','image2pipe','-c:v','png','-pix_fmt','rgba','-'])
+        decoded=Image.open(io.BytesIO(data)).convert('RGBA')
+        original=raster(p.svg(frame))
+        if key=='vertical_alpha':
+            expected=Image.new('RGBA',(1080,1920))
+            expected.paste(original,((1080-original.width)//2,(1920-original.height)//2))
+        else:
+            expected=original
+        assert decoded.size==expected.size
+        alpha=np.asarray(decoded.getchannel('A')).astype(int)
+        source=np.asarray(expected.getchannel('A')).astype(int)
+        assert np.max(np.abs(alpha-source))<=2,(p.id,frame,'alpha mismatch')
+        if frame in (0,p.duration-1):
+            assert alpha.max()==0
+            continue
+        assert alpha.max()>128 and np.count_nonzero(alpha)<original.width*original.height*.6
+        assert np.asarray(decoded)[:,:,:3][alpha>0].max()<=2,(p.id,frame,'non-black ink')
+        if frame==p.proof_frame:
+            # Alternating bright strips must show through all the empty space.
+            background=Image.new('RGBA',decoded.size,'#F5F2E8')
+            background.paste('#D3E8F1',(0,0,decoded.width//2,decoded.height))
+            actual=np.asarray(Image.alpha_composite(background,decoded)).astype(int)
+            target=np.asarray(Image.alpha_composite(background,expected)).astype(int)
+            assert np.max(np.abs(actual-target))<=4
+    return {'frames':p.duration,'black_ink':True,'verified_alpha_frames':sorted(samples),
+            'dimensions':decoded.size,'light_composite_verified':True}
 
 
 def main():
@@ -40,7 +63,7 @@ def main():
         item=json.loads((OUT/p.id/'manifest.json').read_text())
         result[p.id]={key:check(p,item,key) for key in ('tight_alpha','vertical_alpha')}
     (OUT/'qa.json').write_text(json.dumps(result,indent=2))
-    with ZipFile(OUT/'plus2_day01_capcut.zip','w',ZIP_DEFLATED,compresslevel=2) as z:
+    with ZipFile(OUT/'plus2_day01_black_alpha.zip','w',ZIP_DEFLATED,compresslevel=2) as z:
         for p in all_plates:
             item=json.loads((OUT/p.id/'manifest.json').read_text())
             path=OUT/item['files']['vertical_alpha']

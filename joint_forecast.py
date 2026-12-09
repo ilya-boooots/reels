@@ -11,7 +11,7 @@ def produce():
     raster(source).save(PROOFS/f'{plate.id}.png')
     item=render_one(plate)
     for key,suffix in [('vertical_alpha','1080x1920_alpha.mov'),('preview','preview.mp4')]:
-        copyfile(OUT/item['files'][key],OUT/f'plus2_ep001_forecast_5_and_10_years_v03_{suffix}')
+        copyfile(OUT/item['files'][key],OUT/f'plus2_ep001_forecast_5_and_10_years_v04_{suffix}')
 
 if __name__=='__main__':
     produce()

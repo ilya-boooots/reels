@@ -11,8 +11,8 @@ from episode import plates, manifest, FPS
 from render import ROOT, raster, run_ffmpeg
 import imageio_ffmpeg
 
-OUT=ROOT/'exports/episode001_v03'
-PROOFS=ROOT/'proofs/episode001_v03'
+OUT=ROOT/'exports/episode001_v04'
+PROOFS=ROOT/'proofs/episode001_v04'
 
 
 def static_proofs():
@@ -31,7 +31,7 @@ def static_proofs():
             for kind,frame in [('graph',110),('morph',141)]:
                 raster(p.svg(frame)).save(PROOFS/f'{p.id}_{kind}.png')
     sheet.save(PROOFS/'overview.png')
-    (ROOT/'manifests/ep001_production_v03.json').write_text(json.dumps(manifest(),ensure_ascii=False,indent=2)+'\n')
+    (ROOT/'manifests/ep001_production_v04.json').write_text(json.dumps(manifest(),ensure_ascii=False,indent=2)+'\n')
 
 
 def render_one(p):
@@ -47,7 +47,7 @@ def render_one(p):
         if svg!=last_svg:
             buf=io.BytesIO();raster(svg).save(buf,format='PNG');last_png=buf.getvalue();last_svg=svg
         (frames/f'frame_{frame:06d}.png').write_bytes(last_png)
-    stem=f'plus2_ep001_{p.id}_v03'
+    stem=f'plus2_ep001_{p.id}_v04'
     w,h=900+32,p.height+32
     tight=folder/f'{stem}_60fps_alpha.mov'
     common=['-framerate','60','-start_number','0','-i',str(frames/'frame_%06d.png'),'-frames:v',str(p.duration)]
@@ -65,7 +65,7 @@ def render_one(p):
         shutil.copyfile(PROOFS/f'{p.id}.{ext}',folder/f'{stem}.{ext}')
     item=p.manifest();item.update({'files':{'tight_alpha':str(tight.relative_to(OUT)),
         'vertical_alpha':str(full.relative_to(OUT)),'preview':str(preview.relative_to(OUT))},
-        'vertical_plate_bbox':[x+16,y+16,x+916,y+16+p.height]})
+        'vertical_layout_bbox':[x+16,y+16,x+916,y+16+p.height]})
     (folder/'manifest.json').write_text(json.dumps(item,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({'rendered':p.id,'frames':p.duration,'seconds':p.duration/FPS}),flush=True)
     return item
@@ -81,7 +81,7 @@ def finish():
     items=[json.loads((OUT/p.id/'manifest.json').read_text()) for p in plates()]
     from joint_forecast import produce
     produce()
-    concat_video([OUT/item['files']['preview'] for item in items],OUT/'plus2_ep001_all_plates_v03_preview.mp4')
+    concat_video([OUT/item['files']['preview'] for item in items],OUT/'plus2_ep001_all_plates_v04_preview.mp4')
     combined=manifest();combined['components']=items
     (OUT/'manifest.json').write_text(json.dumps(combined,ensure_ascii=False,indent=2)+'\n')
     print('Combined previews and forecasts saved',flush=True)

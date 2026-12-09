@@ -1,4 +1,4 @@
-"""Episode 001 production library v1.2. Centered, large, approved glyphs only."""
+"""Episode 001 production library v1.3. Centered, large, approved glyphs only."""
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -27,10 +27,6 @@ def label(value,x,y,size=48,anchor='middle',fill=a.W):
         elif not char.isspace():
             result.append(a.text(left+i*advance,y,char,size,fill,'start',0))
     return ''.join(result)
-
-
-def scaffold(height):
-    return a.rect(0,0,WIDTH,height,a.K)+a.rect(.75,.75,WIDTH-1.5,height-1.5,'none','#8E8E88',1.5)
 
 
 def money_cells(value,y,height=150):
@@ -84,10 +80,14 @@ class Plate:
 
     def content(self,frame):
         scene=self.active(frame)
-        return scaffold(self.height)+scene.static+(scene.field.svg(frame) if frame>=scene.field.start_frame else '')
+        return scene.static+(scene.field.svg(frame) if frame>=scene.field.start_frame else '')
 
     def svg(self,frame):
-        return a.svg(WIDTH+32,self.height+32,f'<g opacity="{self.opacity(frame)}" transform="translate(16 16)">{self.content(frame)}</g>')
+        # Reuse the approved paths and their clipping masks, overriding only visible ink.
+        content = self.content(frame)
+        for paint in (a.W, a.M, a.L):
+            content = content.replace(paint, '#000000')
+        return a.svg(WIDTH+32,self.height+32,f'<g opacity="{self.opacity(frame)}" transform="translate(16 16)">{content}</g>')
 
     @property
     def proof_frame(self):
@@ -165,12 +165,12 @@ class Forecast(Plate):
         field=self.scenes[0].field
         if frame<self.morph_start:
             progress=max(0,min(1,(frame-self.grow_start)/(self.grow_end-self.grow_start)))
-            return scaffold(self.height)+self.graph_static+self.axes()+self.graph(progress)
+            return self.graph_static+self.axes()+self.graph(progress)
         if frame<self.morph_end:
             t=(frame-self.morph_start)/(self.morph_end-self.morph_start)
-            return (scaffold(self.height)+self.graph_static+
+            return (self.graph_static+
                     f'<g opacity="{max(0,1-t*3)}">{self.axes()}</g>'+self.morph.svg(t))
-        return scaffold(self.height)+self.result_static+field.svg(frame)
+        return self.result_static+field.svg(frame)
 
     def manifest(self):
         result=super().manifest()
@@ -205,7 +205,7 @@ def plates():
 
 
 def manifest():
-    return {'project':'plus2','episode':'001','style_version':'1.2','seed':SEED,'fps':FPS,
+    return {'project':'plus2','episode':'001','style_version':'1.3','ink':'#000000','background':'transparent','seed':SEED,'fps':FPS,
             'canvas':[1080,1920],'placement':'center','finance':scenario_data(),
             'excluded':['УДАЧИ, ИЛЬЯ'],'combined_forecast':JointForecast().manifest(),'components':[p.manifest() for p in plates()]}
 
@@ -231,7 +231,7 @@ class JointForecast(Forecast):
         self.scenes=[Scene(f,self.duration-12,'') for f in self.rows]
 
     def content(self,frame):
-        base=scaffold(self.height)+self.header+self.foot
+        base=self.header+self.foot
         if frame<self.morph_start:
             if frame<84: t=max(0,(frame-12)/72)*.5
             elif frame<112: t=.5
