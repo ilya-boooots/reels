@@ -1,0 +1,555 @@
+{
+  "project": "plus2",
+  "episode": "001",
+  "style_version": "1.2",
+  "seed": 20261208,
+  "fps": 60,
+  "canvas": [
+    1080,
+    1920
+  ],
+  "placement": "center",
+  "finance": {
+    "data_status": "scenario_illustration",
+    "annual_rate": 0.12,
+    "days_per_year": 365,
+    "capitalization": "daily, nominal annual rate / 365",
+    "deposit_timing": "start_of_day",
+    "taxes_and_fees": "excluded",
+    "rate_assumption": "constant for the entire horizon; not guaranteed",
+    "five_year_balance_rub": 5358438.11,
+    "ten_year_balance_rub": 24249423.02,
+    "five_year_own_contributions_rub": 4241300,
+    "ten_year_own_contributions_rub": 15143850,
+    "fifth_year_first_30_days_rub": 103470,
+    "day_one_capital_rub": 500,
+    "illustrative_daily_interest_rub": 0.1643835616438356,
+    "remaining_to_goal_rub": 999500
+  },
+  "excluded": [
+    "УДАЧИ, ИЛЬЯ"
+  ],
+  "components": [
+    {
+      "id": "01_coffee_to_goal",
+      "title": "Цена кофе → миллион",
+      "size": [
+        932,
+        592
+      ],
+      "duration_frames": 312,
+      "duration_seconds": 5.2,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48,
+            60
+          ],
+          "settle_frame": 60,
+          "end_frame": 132,
+          "hold_frames": 72,
+          "dynamic_value": "500₽"
+        },
+        {
+          "t0": 132,
+          "lock_frames": [
+            144,
+            156,
+            168,
+            180,
+            192,
+            204,
+            216,
+            228
+          ],
+          "settle_frame": 228,
+          "end_frame": 300,
+          "hold_frames": 72,
+          "dynamic_value": "1 000 000₽"
+        }
+      ]
+    },
+    {
+      "id": "02_five_years",
+      "title": "Пять лет",
+      "size": [
+        932,
+        502
+      ],
+      "duration_frames": 108,
+      "duration_seconds": 1.8,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24
+          ],
+          "settle_frame": 24,
+          "end_frame": 96,
+          "hold_frames": 72,
+          "dynamic_value": "5"
+        }
+      ]
+    },
+    {
+      "id": "03_daily_steps",
+      "title": "500 → 502 → 504",
+      "size": [
+        932,
+        582
+      ],
+      "duration_frames": 348,
+      "duration_seconds": 5.8,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48,
+            60
+          ],
+          "settle_frame": 60,
+          "end_frame": 120,
+          "hold_frames": 60,
+          "dynamic_value": "500₽"
+        },
+        {
+          "t0": 120,
+          "lock_frames": [
+            132,
+            144,
+            156,
+            168
+          ],
+          "settle_frame": 168,
+          "end_frame": 228,
+          "hold_frames": 60,
+          "dynamic_value": "502₽"
+        },
+        {
+          "t0": 228,
+          "lock_frames": [
+            240,
+            252,
+            264,
+            276
+          ],
+          "settle_frame": 276,
+          "end_frame": 336,
+          "hold_frames": 60,
+          "dynamic_value": "504₽"
+        }
+      ]
+    },
+    {
+      "id": "04_plus2_daily",
+      "title": "Плюс два рубля в день",
+      "size": [
+        932,
+        532
+      ],
+      "duration_frames": 132,
+      "duration_seconds": 2.2,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48
+          ],
+          "settle_frame": 48,
+          "end_frame": 120,
+          "hold_frames": 72,
+          "dynamic_value": "+2₽"
+        }
+      ]
+    },
+    {
+      "id": "05_annual_rate",
+      "title": "12% годовых",
+      "size": [
+        932,
+        532
+      ],
+      "duration_frames": 132,
+      "duration_seconds": 2.2,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48
+          ],
+          "settle_frame": 48,
+          "end_frame": 120,
+          "hold_frames": 72,
+          "dynamic_value": "12%"
+        }
+      ]
+    },
+    {
+      "id": "06_forecast_5years",
+      "title": "Прогноз на 5 лет — график в цифры",
+      "size": [
+        932,
+        882
+      ],
+      "duration_frames": 324,
+      "duration_seconds": 5.4,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 162,
+          "lock_frames": [
+            174,
+            186,
+            198,
+            210,
+            222
+          ],
+          "settle_frame": 222,
+          "end_frame": 312,
+          "hold_frames": 90,
+          "dynamic_value": "5,36₽"
+        }
+      ],
+      "years": 5,
+      "projection_rub": 5358438.11,
+      "graph_axes": {
+        "years": [
+          0,
+          10
+        ],
+        "balance_rub": [
+          0,
+          25000000
+        ]
+      },
+      "graph_grow_frames": [
+        12,
+        102
+      ],
+      "morph_frames": [
+        120,
+        162
+      ],
+      "morph_type": "geometric closed-contour interpolation from graph ribbon to first clipped rolling glyph frame",
+      "data_status": "conditional_projection"
+    },
+    {
+      "id": "07_forecast_10years",
+      "title": "Прогноз на 10 лет — график в цифры",
+      "size": [
+        932,
+        882
+      ],
+      "duration_frames": 336,
+      "duration_seconds": 5.6,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 162,
+          "lock_frames": [
+            174,
+            186,
+            198,
+            210,
+            222,
+            234
+          ],
+          "settle_frame": 234,
+          "end_frame": 324,
+          "hold_frames": 90,
+          "dynamic_value": "24,25₽"
+        }
+      ],
+      "years": 10,
+      "projection_rub": 24249423.02,
+      "graph_axes": {
+        "years": [
+          0,
+          10
+        ],
+        "balance_rub": [
+          0,
+          25000000
+        ]
+      },
+      "graph_grow_frames": [
+        12,
+        102
+      ],
+      "morph_frames": [
+        120,
+        162
+      ],
+      "morph_type": "geometric closed-contour interpolation from graph ribbon to first clipped rolling glyph frame",
+      "data_status": "conditional_projection"
+    },
+    {
+      "id": "08_fifth_year_burden",
+      "title": "Нагрузка на пятом году",
+      "size": [
+        932,
+        632
+      ],
+      "duration_frames": 216,
+      "duration_seconds": 3.6,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48,
+            60,
+            72,
+            84,
+            96
+          ],
+          "settle_frame": 96,
+          "end_frame": 204,
+          "hold_frames": 108,
+          "dynamic_value": "103 470₽"
+        }
+      ]
+    },
+    {
+      "id": "09_capital_daily_interest",
+      "title": "Капитал и проценты в день",
+      "size": [
+        932,
+        852
+      ],
+      "duration_frames": 240,
+      "duration_seconds": 4.0,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48,
+            60,
+            72,
+            84,
+            96,
+            108,
+            120
+          ],
+          "settle_frame": 120,
+          "end_frame": 228,
+          "hold_frames": 108,
+          "dynamic_value": "500₽0,16₽"
+        }
+      ]
+    },
+    {
+      "id": "10_weekly_results",
+      "title": "Еженедельные итоги",
+      "size": [
+        932,
+        502
+      ],
+      "duration_frames": 156,
+      "duration_seconds": 2.6,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48,
+            60,
+            72
+          ],
+          "settle_frame": 72,
+          "end_frame": 144,
+          "hold_frames": 72,
+          "dynamic_value": "ИТОГИ"
+        }
+      ]
+    },
+    {
+      "id": "11_telegram_daily",
+      "title": "Ежедневные отчёты",
+      "size": [
+        932,
+        502
+      ],
+      "duration_frames": 204,
+      "duration_seconds": 3.4,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48,
+            60,
+            72,
+            84,
+            96,
+            108,
+            120
+          ],
+          "settle_frame": 120,
+          "end_frame": 192,
+          "hold_frames": 72,
+          "dynamic_value": "ЕЖЕДНЕВНО"
+        }
+      ]
+    },
+    {
+      "id": "12_remaining",
+      "title": "До миллиона",
+      "size": [
+        932,
+        572
+      ],
+      "duration_frames": 198,
+      "duration_seconds": 3.3,
+      "padding": 16,
+      "fps": 60,
+      "alpha": true,
+      "audio": false,
+      "scenes": [
+        {
+          "t0": 12,
+          "lock_frames": [
+            24,
+            36,
+            48,
+            60,
+            72,
+            84,
+            96
+          ],
+          "settle_frame": 96,
+          "end_frame": 186,
+          "hold_frames": 90,
+          "dynamic_value": "999 500₽"
+        }
+      ]
+    }
+  ],
+  "combined_forecast": {
+    "id": "forecast_5_and_10_years",
+    "title": "Прогноз — 5 и 10 лет",
+    "size": [
+      932,
+      882
+    ],
+    "duration_frames": 432,
+    "duration_seconds": 7.2,
+    "padding": 16,
+    "fps": 60,
+    "alpha": true,
+    "audio": false,
+    "scenes": [
+      {
+        "t0": 252,
+        "lock_frames": [
+          264,
+          276,
+          288,
+          300
+        ],
+        "settle_frame": 300,
+        "end_frame": 420,
+        "hold_frames": 120,
+        "dynamic_value": "5,36"
+      },
+      {
+        "t0": 252,
+        "lock_frames": [
+          264,
+          276,
+          288,
+          300,
+          312
+        ],
+        "settle_frame": 312,
+        "end_frame": 420,
+        "hold_frames": 108,
+        "dynamic_value": "24,25"
+      }
+    ],
+    "years": [
+      5,
+      10
+    ],
+    "graph_axes": {
+      "years": [
+        0,
+        10
+      ],
+      "balance_rub": [
+        0,
+        25000000
+      ]
+    },
+    "growth_frames": [
+      [
+        12,
+        84
+      ],
+      [
+        112,
+        184
+      ]
+    ],
+    "morph_frames": [
+      204,
+      252
+    ]
+  }
+}
